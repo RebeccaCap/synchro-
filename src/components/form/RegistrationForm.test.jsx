@@ -145,3 +145,20 @@ test('an incomplete submission shows messages under the fields and does not subm
   await user.type(screen.getByLabelText(/first name/i), 'Ada');
   expect(screen.getByLabelText(/first name/i)).not.toHaveAttribute('aria-invalid');
 });
+
+test('says a confirmation email was sent only when the server reports it', async () => {
+  const user = userEvent.setup();
+  const submit = jest.fn().mockResolvedValue({ success: true, emailed: true });
+  const { unmount } = render(<RegistrationForm event={makeEvent()} submit={submit} />);
+  await fillIn(user);
+  await user.click(screen.getByRole('button', { name: /submit registration/i }));
+  expect(await screen.findByText(/we've emailed you a confirmation/i)).toBeInTheDocument();
+  unmount();
+
+  submit.mockResolvedValue({ success: true, emailed: false });
+  render(<RegistrationForm event={makeEvent()} submit={submit} />);
+  await fillIn(user);
+  await user.click(screen.getByRole('button', { name: /submit registration/i }));
+  await screen.findByRole('heading', { name: /you're confirmed/i });
+  expect(screen.queryByText(/we've emailed you a confirmation/i)).not.toBeInTheDocument();
+});

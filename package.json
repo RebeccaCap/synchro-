@@ -17,6 +17,7 @@
     "preview": "npm run build && npm run serve",
     "get-php": "node scripts/get-php.js",
     "test": "react-scripts test",
+    "test:php": "php server/tests/mail_test.php",
     "setup-admin": "node scripts/setup-admin.js",
     "eject": "react-scripts eject"
   },

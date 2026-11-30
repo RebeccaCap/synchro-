@@ -7,6 +7,9 @@ import { submitRegistration } from "./submitRegistration";
 
 const DEFAULT_SUCCESS = "";
 const DEFAULT_DECLINED = "We're sorry you can't join us this time.";
+const CONFIRMED_HEADING = "You're confirmed";
+const DECLINED_HEADING = "Thank you for letting us know";
+const EMAIL_SENT_NOTE = "We've emailed you a confirmation, with a calendar entry attached.";
 const TITLE = "Register for SynCHRO";
 const PINNED_SUBMIT =
   "sticky bottom-0 z-10 mt-4 -mx-6 md:-mx-8 -mb-6 md:-mb-8 px-6 md:px-8 py-4 bg-paper dark:bg-[#1f1f3a] border-t border-ink/10 dark:border-white/10";
@@ -33,6 +36,7 @@ export default function RegistrationForm({
   submit = submitRegistration,
 }) {
   const [status, setStatus] = useState("idle"); // idle | submitting | success | declined
+  const [emailed, setEmailed] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const pendingInvalid = useRef(null);
@@ -94,7 +98,8 @@ export default function RegistrationForm({
 
     const values = Object.fromEntries(new FormData(e.currentTarget));
     try {
-      await submit({ ...values, event_id: event.id });
+      const result = await submit({ ...values, event_id: event.id });
+      setEmailed(result?.emailed === true);
       // Without the attendance question, submitting means attending.
       const attending = event.collectAttendance === false || values.attendance === "yes";
       setStatus(attending ? "success" : "declined");
@@ -113,10 +118,13 @@ export default function RegistrationForm({
       <FormIdContext.Provider value={idPrefix}>
         <div className="text-center py-6" role="status">
           <h2 id={titleId} className="text-3xl md:text-4xl font-bold tracking-tight text-ink dark:text-paper">
-            {confirmed ? "You're confirmed" : "Thank you for letting us know"}
+            {confirmed ? CONFIRMED_HEADING : DECLINED_HEADING}
           </h2>
           {message && (
             <p className="mt-4 mx-auto max-w-md text-ink/70 dark:text-paper/70">{message}</p>
+          )}
+          {confirmed && emailed && (
+            <p className="mt-4 mx-auto max-w-md text-sm text-ink/70 dark:text-paper/70">{EMAIL_SENT_NOTE}</p>
           )}
           {confirmed && successActions}
           {onClose && (
