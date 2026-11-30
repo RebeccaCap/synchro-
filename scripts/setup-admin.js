@@ -54,6 +54,10 @@ return [
     'admin_password_hash' => 'pbkdf2$sha256$${ITERATIONS}$${salt.toString("hex")}$${hash.toString("hex")}',
     'secret' => '${secret}',
     'max_upload_mb' => 512,
+
+    // Confirmation emails: add the mailbox settings from server/config.sample.php
+    // (smtp_host, smtp_port, smtp_user, smtp_password, mail_from, mail_from_name).
+    // Without them registration works, but no email is sent.
 ];
 `;
 

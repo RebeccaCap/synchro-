@@ -19,4 +19,14 @@ return [
     // Largest single file the admin may upload, in MB. PHP's own
     // upload_max_filesize / post_max_size limits also apply.
     'max_upload_mb' => 512,
+
+    // Confirmation emails after registration, sent through a mailbox on the
+    // domain (hPanel > Emails). Leave these out to switch the emails off.
+    // 465 uses TLS straight away; any other port (e.g. 587) uses STARTTLS.
+    'smtp_host' => 'smtp.hostinger.com',
+    'smtp_port' => 465,
+    'smtp_user' => 'events@example.com',
+    'smtp_password' => '<mailbox password>',
+    'mail_from' => 'events@example.com',
+    'mail_from_name' => 'SynCHRO',
 ];

@@ -3,7 +3,7 @@
 // then stores one record per email address per event (a repeat submission
 // updates the earlier one).
 
-require __DIR__ . '/events_lib.php';
+require __DIR__ . '/confirmation_lib.php';
 
 const STANDARD_TEXT_FIELDS = ['first_name' => 100, 'last_name' => 100, 'organisation' => 150];
 
@@ -87,9 +87,11 @@ foreach (($event['extraFields'] ?? []) as $field) {
 }
 
 $now = gmdate('c');
-$updated = store_update('registrations', function (array &$records) use ($event, $values, $extra, $now) {
+$previousAttendance = null;
+$updated = store_update('registrations', function (array &$records) use ($event, $values, $extra, $now, &$previousAttendance) {
     foreach ($records as $i => $record) {
         if (($record['event_id'] ?? '') === $event['id'] && ($record['email'] ?? '') === $values['email']) {
+            $previousAttendance = $record['attendance'] ?? null;
             $records[$i] = array_merge($record, $values, [
                 'extra' => $extra,
                 'privacy_accepted_at' => $now,
@@ -107,4 +109,12 @@ $updated = store_update('registrations', function (array &$records) use ($event,
     return false;
 });
 
-respond(['success' => true, 'updated' => $updated]);
+// Confirm by email when someone starts attending: a first registration, or a
+// change from "no" to "yes". Repeat submissions that were already attending
+// get no second email, so the form can't be used to send mail to an address.
+$emailed = false;
+if ($attendance === 'yes' && $previousAttendance !== 'yes') {
+    $emailed = send_confirmation_email($event, $values);
+}
+
+respond(['success' => true, 'updated' => $updated, 'emailed' => $emailed]);

@@ -80,6 +80,34 @@ fields, applies a per-IP rate limit and a honeypot, and saves to
 `synchro-private/data/registrations.json`. Registering again with the same
 email for the same event updates the earlier entry.
 
+### Confirmation emails
+
+When someone registers as attending, the server emails them the event details,
+Google/Outlook calendar links and an `.ics` calendar entry (the same entry, with
+the same UID, as the website's download). The confirmation screen mentions the
+email only if it was actually sent. No email goes out for a "no" answer, and a
+repeat submission from someone already attending doesn't send a second one (a
+change from "no" to "yes" does).
+
+It is sent over SMTP from a mailbox on the domain. Create the mailbox in hPanel
+(Emails), check that SPF, DKIM and DMARC are in place for the domain, then add
+these to `synchro-private/config.php` on the server (see
+`server/config.sample.php`): `smtp_host` (`smtp.hostinger.com`), `smtp_port`
+(`465`, or `587` for STARTTLS), `smtp_user`, `smtp_password`, `mail_from` and
+`mail_from_name`. Without them registration works and no email is sent. If the
+mail server is down, the registration is still saved and the error is written to
+the PHP error log (no registrant details).
+
+`npm run setup-admin` writes a new `config.php` without the mail settings, so
+re-add them whenever you replace the file.
+
+In `events.json`, the optional `emailMessage` adds a paragraph to the email; it
+falls back to `successMessage`. The `.ics` is all-day over `startDate`..`endDate`
+unless `calendar.start` and `calendar.end` are set (ISO date-times with an offset).
+The code is in `public/api/` (`confirmation_lib.php`, `mail_lib.php`,
+`calendar_lib.php`). `npm run test:php` checks it, including a delivery against a
+fake local SMTP server.
+
 ## Deploying to Hostinger
 
 ### Automatic upload (GitHub Actions)
