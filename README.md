@@ -124,6 +124,13 @@ One-time setup, in the repository's **Settings → Secrets and variables → Act
   Files → FTP Accounts). Never commit these.
 - Optional variables, if the defaults don't fit: `FTP_PROTOCOL` (`ftps`, or `ftp`),
   `FTP_PORT` (`21`) and `FTP_SERVER_DIR` (`/public_html/`).
+- On Hostinger, set `FTP_SERVER_DIR` to `./`. The FTP account's "Folder to upload
+  files" is `public_html`, so the account already logs in to the web root, and the
+  default `/public_html/` creates a second `public_html` inside it. The site then
+  keeps serving the old files while the deploy reports success. If that has
+  happened, rename or delete the nested `public_html/public_html` folder (a folder
+  of that name inside the web root also makes the login land in it) and run the
+  deploy again. To check, the web root's `api/` folder should hold the new files.
 - Optional approval step: create an Environment called `production` with a
   required reviewer, move the secrets into it, and uncomment `environment:
   production` in `.github/workflows/deploy.yml`.
